@@ -13,6 +13,7 @@
 | 場所 | 役割 |
 |---|---|
 | `docs/index.html` | 正本。画面・質問・キャラの絵・判定を1ファイルに入れてある |
+| `docs/og.png` | リンクを貼ったときに出る画像(1200×630)。キャラの絵から作成 |
 | `artifact.html` | アーティファクト公開用の旧版(https://claude.ai/artifact/F3ER82HG7yyCBh5fjayYdC)。直すのは `docs/index.html` |
 
 判定は `//<logic>` から `//</logic>` の区間にまとまっている。分布を数え直すときはこの区間だけを node で読む。
