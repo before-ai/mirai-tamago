@@ -89,6 +89,9 @@ button{font-family:var(--font);touch-action:manipulation;-webkit-tap-highlight-c
 .mini{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:14px;font-weight:700}
 .duo{display:flex;align-items:center;gap:14px}
 .duo b{font-size:40px;line-height:1;color:var(--acc-ink);font-variant-numeric:tabular-nums}
+.more{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--acc-ink);font-weight:800;text-decoration:none}
+.mini{color:inherit;text-decoration:none}
+.more:focus-visible,a.mini:focus-visible{outline:3px solid var(--low);outline-offset:2px;border-radius:12px}
 .toast{font-size:14px;color:var(--sub);text-align:center;min-height:1.6em}
 #sharetext{width:100%;min-height:96px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:500 14px/1.6 var(--font);padding:10px}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
@@ -184,6 +187,8 @@ lamp:{n:'ランプほー',d:'夜のランプ。静かに知恵を灯す',a:'夜�
 shinobin:{n:'しのびん',d:'忍びの子。機が来るまで隠れる',a:'グループLINEは、既読だけつけて様子を見る',t:'#E1E5EF',s:'<path d="M86 76 Q100 76 112 88 Q98 92 88 86 Z" fill="#E5484D"/><circle cx="60" cy="64" r="36" fill="#3D4A6B"/><rect x="26" y="52" width="68" height="22" rx="11" fill="#F7E6D4"/><circle cx="48" cy="63" r="5" fill="#3A2E2A"/><circle cx="72" cy="63" r="5" fill="#3A2E2A"/><rect x="24" y="78" width="72" height="8" rx="4" fill="#E5484D"/>'},
 pon:{n:'ばけばけポン',d:'葉っぱで変身。何度でも化け直す',a:'去年と今年で、別人みたいに趣味が違う',t:'#F5E6D2',s:'<circle cx="34" cy="38" r="10" fill="#8A5A3B"/><circle cx="86" cy="38" r="10" fill="#8A5A3B"/><circle cx="60" cy="66" r="36" fill="#D9A66B"/><path d="M60 34 Q44 18 60 6 Q76 18 60 34 Z" fill="#5BBF6A"/><path d="M60 32 L60 10" stroke="#3E8F4B" stroke-width="2"/><ellipse cx="47" cy="64" rx="10" ry="8" fill="#8A5A3B"/><ellipse cx="73" cy="64" rx="10" ry="8" fill="#8A5A3B"/><circle cx="47" cy="64" r="4.5" fill="#fff"/><circle cx="73" cy="64" r="4.5" fill="#fff"/><circle cx="48" cy="64" r="2.5" fill="#3A2E2A"/><circle cx="74" cy="64" r="2.5" fill="#3A2E2A"/><ellipse cx="60" cy="80" rx="12" ry="8" fill="#F3DDBE"/><circle cx="60" cy="77" r="3" fill="#3A2E2A"/>'}
 };
+// 呼び名: 「◯◯たまご」と名乗るときの短い名前
+const Y={pomun:'ポムン',koro:'コロ',puu:'ぷぅ',chiro:'チロ',mofu:'モフ',chokin:'ちょきんぼ',peke:'ぺけ',pipi:'ピピ',manmo:'マンモ',kara:'カラ',rai:'ライ',noboryu:'のぼりゅう',tsumiki:'つみきン',lamp:'ほー',shinobin:'しのびん',pon:'ポン'};
 const EYES='<circle cx="48" cy="60" r="5" fill="#3A2E2A"/><circle cx="72" cy="60" r="5" fill="#3A2E2A"/><circle cx="49.5" cy="58.5" r="1.6" fill="#fff"/><circle cx="73.5" cy="58.5" r="1.6" fill="#fff"/>';
 const STAR=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -8 L2.4 -2.4 8 0 2.4 2.4 0 8 -2.4 2.4 -8 0 -2.4 -2.4Z" fill="#FFC93C" stroke="#E0A400" stroke-width="1"/>`;
 const DROP='<path d="M104 28 q8 11 0 15 q-8 -4 0 -15z" fill="#7FC8E8" stroke="#4F9FC4" stroke-width="1.5"/>';
@@ -218,7 +223,8 @@ app.innerHTML=`<section class="hero">${egg(0,'wob')}
 <h1>ミライのたまご</h1>
 <p class="sub">20問に答えると、たまごが孵ります。<br>生まれるのは、あなたの「未来の生き物」。</p>
 <button class="btn" id="go" type="button">はじめる</button>
-<p class="small">所要時間は約2分。結果はエンタメです。悪い結果が出ることもあります。</p></section>`;
+<p class="small">所要時間は約2分。結果はエンタメです。悪い結果が出ることもあります。</p>
+<a class="more" href="types/">全16タイプと相性表を見る →</a></section>`;
 $('go').onclick=begin;
 }
 
@@ -261,7 +267,7 @@ ${ic(r.k,150,r.rank)}
 <p class="aru">「${C[r.k].a}」</p>
 <div class="fig"><svg role="img" aria-label="0歳から80歳までの人生グラフ。転機は${r.tn[0]}歳、最高は${r.pk[0]}歳、どん底は${r.bt[0]}歳"></svg></div>
 <p class="legend"><span><i style="border:2.5px solid var(--ink)"></i>転機 <b>${r.tn[0]}歳</b></span><span><i style="background:var(--acc)"></i>最高 <b>${r.pk[0]}歳</b></span><span><i style="background:var(--low)"></i>どん底 <b>${r.bt[0]}歳</b></span></p>
-<span class="tag">#ミライのたまご</span></div>`;
+<span class="tag">#ミライのたまご #${Y[r.k]}たまご</span></div>`;
 }
 
 function graph(r){
@@ -295,16 +301,17 @@ return `<div class="card"><h2 style="font-size:20px;margin-bottom:12px">友だ�
 function result(r){
 mine=r.code;
 try{location.hash=r.code}catch(e){}
+try{sessionStorage.setItem('mt',r.code)}catch(e){} // タイプのページから戻ったとき、自分の結果として出し直すため
 const good=T[flip(r.key,[0,2])],bad=T[flip(r.key,[1,3])];
 const link=isTop?location.href.split('#')[0]+'#'+r.code:'';
-const text=`私の未来の生き物は「${full(r)}」。将来ランク${r.rank}、人生の転機は${r.tn[0]}歳らしい… #ミライのたまご`;
+const text=`私の未来の生き物は「${full(r)}」。将来ランク${r.rank}、人生の転機は${r.tn[0]}歳らしい… #ミライのたまご #${Y[r.k]}たまご`;
 app.innerHTML=`<div class="res">${card(r,'あなたの未来の生き物は')}
 <button class="btn" id="share" type="button">結果をシェアする</button>
 <p class="toast" id="toast">${link?'リンクから診断した友だちには、相性も出ます。':''}</p>
 <textarea id="sharetext" readonly hidden aria-label="シェア用の文章"></textarea>
 ${friend&&friend.code!==r.code?duo(r,friend):''}
-<div class="card"><p class="small">${C[r.k].d}</p><p class="msg" style="margin-top:6px">${story(r)}</p></div>
-<div class="card"><h2 style="font-size:20px;margin-bottom:12px">相性</h2><div class="pair"><div class="mini">${ic(good,96)}<span>いい：${C[good].n}</span></div><div class="mini">${ic(bad,96)}<span>悪い：${C[bad].n}</span></div></div></div>
+<div class="card"><p class="small">${C[r.k].d}</p><p class="msg" style="margin-top:6px">${story(r)}</p><a class="more" href="types/${r.k}.html">${Y[r.k]}たまごをくわしく見る →</a></div>
+<div class="card"><h2 style="font-size:20px;margin-bottom:12px">相性</h2><div class="pair"><a class="mini" href="types/${good}.html">${ic(good,96)}<span>いい：${C[good].n}</span></a><a class="mini" href="types/${bad}.html">${ic(bad,96)}<span>悪い：${C[bad].n}</span></a></div><a class="more" href="types/#aisho">全16タイプの相性表 →</a></div>
 <button class="btn ghost" id="again" type="button">もう一度診断する</button>
 <p class="small" style="text-align:center">この診断はエンタメです。実際の未来を予測するものではありません。</p></div>`;
 graph(r);
@@ -332,7 +339,8 @@ function route(){
 const code=location.hash.slice(1);
 if(code&&code===mine)return;
 const f=code?decode(code):null;
-f?shared(f):home();
+let own='';try{own=sessionStorage.getItem('mt')||''}catch(e){}
+f?(code===own?result(f):shared(f)):home();
 }
 addEventListener('hashchange',route);
 route();
