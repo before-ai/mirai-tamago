@@ -1,0 +1,325 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ミライのたまご診断</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+/* LAYOUT: スマホ1列・最大520px。質問中は上にたまご、結果は1画面に収まるカード1枚+その下に詳細 */
+:root{
+--bg:#FFF8EF;--card:#FFFFFF;--ink:#3A2E2A;--sub:#6B5A50;--line:#F1E4D3;
+--acc:#E8693A;--acc-ink:#C24E22;--acc2:#FFE9D2;--low:#4F74B8;
+--shell:#FFF3E0;--shell-line:#E9C99F;--crack:#A9794A;
+--font:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#231B16;--card:#2F251F;--ink:#F5EBDD;--sub:#C9B8A8;--line:#47392F;--acc:#E8693A;--acc-ink:#FF9A70;--acc2:#4A3326;--low:#8FB0EA;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#231B16;--card:#2F251F;--ink:#F5EBDD;--sub:#C9B8A8;--line:#47392F;--acc:#E8693A;--acc-ink:#FF9A70;--acc2:#4A3326;--low:#8FB0EA;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip}
+.wrap{max-width:520px;margin:0 auto;padding-block:20px 48px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+h1{font-size:40px;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:24px;line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}
+.sub{color:var(--sub)}
+.small{font-size:13px;color:var(--sub)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px}
+button{font-family:var(--font);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:800;font-size:18px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,.eggbtn:focus-visible,.link:focus-visible{outline:3px solid var(--low);outline-offset:2px}
+.hero{text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center;padding-top:16px}
+.egg{width:220px;height:257px;display:block}
+.egg.sm{width:80px;height:93px}
+.sh{fill:var(--shell);stroke:var(--shell-line);stroke-width:3}
+.cr{fill:none;stroke:var(--crack);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.link{background:none;border:0;color:var(--sub);font-weight:700;font-size:15px;cursor:pointer;min-height:44px;padding:0 4px}
+.bar{height:10px;border-radius:99px;background:var(--acc2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.eggrow{display:flex;justify-content:center;margin-top:14px}
+.q{font-size:21px;font-weight:800;line-height:1.5;min-height:3em;margin:10px 0 14px;text-wrap:balance}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{min-height:50px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;text-align:left;padding:0 18px}
+@media (hover:hover){.opt:hover{border-color:var(--acc)}}
+.opt.on{border-color:var(--acc);background:var(--acc2)}
+.hatch{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:24px}
+.eggbtn{position:relative;width:240px;height:280px;border:0;background:none;padding:0;cursor:pointer;border-radius:40px}
+.eggbtn .egg{position:absolute;left:10px;top:12px}
+.chick{position:absolute;inset:0;display:grid;place-items:center;transform:scale(.2);opacity:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1) .25s,opacity .2s .25s}
+.ht,.hb{transition:transform .6s ease-out,opacity .35s .45s}
+.open .chick{transform:none;opacity:1}
+.open .ht{transform:translate(-14px,-64px) rotate(-16deg);opacity:0}
+.open .hb{transform:translateY(44px);opacity:0}
+.res{display:flex;flex-direction:column;gap:14px}
+.shot{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.ic{border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.rk{position:absolute;top:14px;right:18px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.rk b{font-size:60px;line-height:1;color:var(--acc-ink)}
+.pre{color:var(--acc-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{background:var(--acc2);border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700}
+.aru{font-weight:700;text-wrap:balance}
+.fig{position:relative;height:170px;width:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.g-mid{stroke:var(--ink);opacity:.15;stroke-dasharray:4 4}
+.g-area{fill:var(--acc);opacity:.13}
+.g-line{fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.g-t{font-size:12px;fill:var(--sub)}
+.g-l{font-size:12px;font-weight:700;fill:var(--ink)}
+.g-pk{fill:var(--acc);stroke:var(--card);stroke-width:2}
+.g-bt{fill:var(--low);stroke:var(--card);stroke-width:2}
+.g-tn{fill:var(--card);stroke:var(--ink);stroke-width:2.5}
+.legend{font-size:14px;font-variant-numeric:tabular-nums}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.legend span{white-space:nowrap;margin:0 6px}
+.tag{font-size:13px;font-weight:800;color:var(--acc-ink)}
+.msg{font-weight:700}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mini{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:14px;font-weight:700}
+.duo{display:flex;align-items:center;gap:14px}
+.duo b{font-size:40px;line-height:1;color:var(--acc-ink);font-variant-numeric:tabular-nums}
+.toast{font-size:14px;color:var(--sub);text-align:center;min-height:1.6em}
+#sharetext{width:100%;min-height:96px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:500 14px/1.6 var(--font);padding:10px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s ease-out}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.wob{animation:wob 1.6s ease-in-out infinite;transform-origin:50% 90%}
+.wob.fast{animation-duration:.5s}
+@keyframes tick{0%{transform:rotate(0)}30%{transform:rotate(-9deg)}65%{transform:rotate(7deg)}100%{transform:rotate(0)}}
+.tick{animation:tick .35s ease-out;transform-origin:50% 90%}
+@media (prefers-reduced-motion:reduce){.pop,.wob,.tick{animation:none}.chick,.ht,.hb{transition:none}}
+</style>
+<main class="wrap" id="app"></main>
+<script>
+{
+//<logic> ここから判定ロジック(画面に依存しない。検証スクリプトがこの区間だけを読む)
+// key = 咲く時期(e/l) + 生き方(s/b) + 人(g/a) + 原動力(p/c)
+const T={esgp:'pomun',esap:'koro',ebgp:'puu',ebap:'chiro',esgc:'mofu',esac:'chokin',ebgc:'peke',ebac:'pipi',lsgp:'manmo',lsap:'kara',lbgp:'rai',lbap:'noboryu',lsgc:'tsumiki',lsac:'lamp',lbgc:'shinobin',lbac:'pon'};
+const KEYS=Object.keys(T);
+const AX=[['e','l','早咲き','遅咲き'],['s','b','安定','冒険'],['g','a','仲間と','ひとりで'],['p','c','情熱','計算']];
+// [質問, 軸番号(4=ランク), 向き(+1=最初の極・ランクは加点)]。どの軸も賛成向き2問・反対向き2問
+const Q=[
+['新しいことは、すぐにコツをつかめる方だ',0,1],['先が読める毎日のほうが落ち着く',1,1],['何かをやるなら、仲間と一緒がいい',2,1],['好きなことなら、損してもやりたい',3,1],
+['やると決めたことは、最後までやりきる',4,1],['じっくり時間をかけて上達するタイプだ',0,-1],['一発逆転の話にワクワクする',1,-1],['一人の時間がないと疲れてしまう',2,-1],
+['行動する前に、まず損得を考える',3,-1],['締め切りは、ギリギリになってから動く',4,-1],['学生時代から目立つ存在だった',0,1],['貯金はしっかりしておきたい',1,1],
+['人に頼るのは得意だ',2,1],['気分が乗ると止まらなくなる',3,1],['失敗しても、わりとすぐ立ち直る',4,1],['今の自分は、まだ本気を出していないと思う',0,-1],
+['知らない土地に一人で行くのが好きだ',1,-1],['大事なことは一人で決めたい',2,-1],['計画を立ててから動くほうだ',3,-1],['「明日からやる」が口ぐせになっている',4,-1]];
+const RANKS=['S','A','B','C','D'];
+const TW=[11,10,13,14]; // 同点のときだけ使う重み(その軸の中の答えで決める)
+const sg=x=>1/(1+Math.exp(-x)),G=(a,m,s)=>Math.exp(-(((a-m)/s)**2));
+function life(key,rank,h){
+const late=key[0]==='l',adv=key[1]==='b',grp=key[2]==='g',pas=key[3]==='p';
+const bloom=late?38+h%20:18+h%14;
+const END={S:94,A:80,B:64,C:46,D:28}[rank]; // 80歳の高さはランクで決まる
+const dip=(late?24:bloom+8)+(h>>3)%14,amp=adv?13+(h>>5)%8:3,ph=(h%63)/10;
+const pts=[];
+for(let a=0;a<=80;a++){
+let v=late?40-9*sg((a-21)/3)+42*sg((a-bloom)/4.5):36+40*sg((a-bloom)/3.5)-17*sg((a-bloom-17)/6);
+v+=-amp*G(a,dip,4)+amp*.7*G(a,dip+9+(h>>7)%5,5);
+v+=grp?7*G(a,27,7):-5*G(a,24,5)+7*G(a,52,8);
+v+=pas?9*G(a,bloom+3,3)-7*G(a,bloom+11,4):6*sg((a-45)/8)-3;
+v+=1.5*Math.sin(a*.45+ph);
+const w=Math.min(1,Math.max(0,(a-58)/20)),e=w*w*(3-2*w);
+v=v*(1-e)+END*e;
+pts.push([a,Math.max(5,Math.min(97,v))]);
+}
+let pk=pts[0],bt=pts[16],tn=pts[10],best=-1e9;
+pts.forEach((p,i)=>{if(p[1]>pk[1])pk=p;if(i>=16&&p[1]<bt[1])bt=p;if(i>=10&&i<=78){const d=pts[i+2][1]-pts[i-2][1];if(d>best){best=d;tn=p}}});
+return{pts,pk,bt,tn,bloom};
+}
+function make(key,rank,h){
+const n=(KEYS.indexOf(key)*5+RANKS.indexOf(rank))*9973+h;
+return{key,k:T[key],rank,h,code:'t'+n.toString(36).padStart(4,'0'),...life(key,rank,h)};
+}
+function judge(ans){
+let h=7;ans.forEach((a,i)=>h=(h*31+(a+3)*(i+1))%9973);
+const sc=[0,0,0,0,0],tb=[0,0,0,0],cnt=[0,0,0,0];
+Q.forEach((q,i)=>{const v=ans[i]*q[2];sc[q[1]]+=v;if(q[1]<4)tb[q[1]]+=v*TW[cnt[q[1]]++]});
+const key=AX.map((a,i)=>{const s=sc[i]||tb[i];return s>0||(s===0&&(h>>i)%2)?a[0]:a[1]}).join('');
+const r=sc[4]+((h%5)-2);
+return make(key,r>=5?'S':r>=2?'A':r>=-1?'B':r>=-4?'C':'D',h);
+}
+function decode(code){
+if(!/^t[0-9a-z]{4}$/.test(code))return null;
+const n=parseInt(code.slice(1),36),h=n%9973,m=Math.floor(n/9973);
+if(m>=80)return null;
+return make(KEYS[Math.floor(m/5)],RANKS[m%5],h);
+}
+const flip=(s,idx)=>s.split('').map((c,i)=>idx.includes(i)?AX[i][c===AX[i][0]?1:0]:c).join('');
+// 相性: 生き方と原動力が同じで、咲く時期と人づきあいが違うほど高い
+function compat(a,b){
+const same=i=>a.key[i]===b.key[i];
+return 20+(same(1)?30:0)+(same(3)?30:0)+(same(0)?0:8)+(same(2)?0:8)+(a.h+b.h)%5;
+}
+//</logic>
+
+const C={
+pomun:{n:'ひだまりポムン',d:'太陽の毛玉。いるだけで周りが温まる',a:'遅刻しても、なぜか怒られない',t:'#FFF1CC',s:'<g fill="#FFB84D"><circle cx="106" cy="62" r="7"/><circle cx="92.5" cy="29.5" r="7"/><circle cx="60" cy="16" r="7"/><circle cx="27.5" cy="29.5" r="7"/><circle cx="14" cy="62" r="7"/><circle cx="27.5" cy="94.5" r="7"/><circle cx="60" cy="108" r="7"/><circle cx="92.5" cy="94.5" r="7"/></g><circle cx="60" cy="62" r="36" fill="#FFD66B"/>EYES<ellipse cx="38" cy="71" rx="6" ry="4" fill="#FF9E8A"/><ellipse cx="82" cy="71" rx="6" ry="4" fill="#FF9E8A"/><path d="M54 70 Q60 76 66 70" stroke="#3A2E2A" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+koro:{n:'ねむりんコロ',d:'雲のまくら。マイペースに幸せ',a:'「あとでやる」と言って、本当に寝る',t:'#DCE8F7',s:'<g fill="#FFFFFF"><circle cx="38" cy="68" r="22"/><circle cx="60" cy="56" r="28"/><circle cx="82" cy="68" r="22"/><rect x="22" y="64" width="76" height="26" rx="13"/></g><path d="M44 64 q5 4 10 0M66 64 q5 4 10 0" stroke="#3A2E2A" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="74" rx="6" ry="4" fill="#BFD3F2"/><ellipse cx="80" cy="74" rx="6" ry="4" fill="#BFD3F2"/><circle cx="60" cy="76" r="3" fill="#3A2E2A"/><text x="92" y="30" font-size="18" font-weight="800" fill="#7C98C8">z</text>'},
+puu:{n:'パレードぷぅ',d:'風船の子。毎日がお祭り',a:'予定がない日は、予定をつくる',t:'#FFE0EA',s:'<path d="M60 96 Q54 106 62 112 Q68 116 64 120" stroke="#C97A93" stroke-width="2" fill="none"/><ellipse cx="60" cy="54" rx="34" ry="38" fill="#FF8FB1"/><path d="M55 92 L65 92 L60 98 Z" fill="#FF8FB1"/><ellipse cx="46" cy="36" rx="6" ry="10" fill="#fff" opacity=".5"/><circle cx="48" cy="54" r="5" fill="#3A2E2A"/><circle cx="72" cy="54" r="5" fill="#3A2E2A"/><ellipse cx="38" cy="64" rx="6" ry="4" fill="#FF5F8F"/><ellipse cx="82" cy="64" rx="6" ry="4" fill="#FF5F8F"/><path d="M53 62 Q60 72 67 62 Z" fill="#3A2E2A"/><rect x="100" y="30" width="6" height="6" rx="1" fill="#6EC6E8"/><rect x="12" y="22" width="6" height="6" rx="1" fill="#FFC93C"/>'},
+chiro:{n:'いなずまチロ',d:'稲妻しっぽ。最速だけど燃え尽き注意',a:'思いついた3秒後には、もう動いている',t:'#FFF4B8',s:'<polygon points="84,72 104,50 96,64 114,58 92,88 98,74" fill="#FFB000"/><polygon points="32,40 36,22 48,34" fill="#FFE14D"/><polygon points="80,40 76,22 64,34" fill="#FFE14D"/><circle cx="56" cy="64" r="34" fill="#FFE14D"/><path d="M38 52 L50 56M74 52 L62 56" stroke="#3A2E2A" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="62" r="5" fill="#3A2E2A"/><circle cx="67" cy="62" r="5" fill="#3A2E2A"/><ellipse cx="36" cy="73" rx="6" ry="4" fill="#FF9E8A"/><ellipse cx="76" cy="73" rx="6" ry="4" fill="#FF9E8A"/><path d="M50 72 Q56 78 62 72" stroke="#3A2E2A" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+mofu:{n:'しっかりモフ',d:'小さな郵便屋。頼られ続ける',a:'頼まれごとを断れた記憶がない',t:'#F6E7D3',s:'<circle cx="60" cy="64" r="36" fill="#E8C9A0"/><path d="M30 42 Q60 10 90 42 Z" fill="#4A7BD0"/><rect x="26" y="38" width="68" height="8" rx="4" fill="#2F5BA8"/><circle cx="48" cy="62" r="5" fill="#3A2E2A"/><circle cx="72" cy="62" r="5" fill="#3A2E2A"/><ellipse cx="38" cy="73" rx="6" ry="4" fill="#F2A98A"/><ellipse cx="82" cy="73" rx="6" ry="4" fill="#F2A98A"/><path d="M55 72 Q60 76 65 72" stroke="#3A2E2A" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="78" y="84" width="28" height="20" rx="3" fill="#fff" stroke="#C9A77E" stroke-width="2"/><path d="M78 86 L92 96 L106 86" stroke="#C9A77E" stroke-width="2" fill="none"/>'},
+chokin:{n:'ちょきんぼ',d:'貯金箱の子。気づけばお金持ち',a:'ポイント還元の話になると、早口になる',t:'#FFE3E8',s:'<circle cx="60" cy="16" r="9" fill="#FFC93C" stroke="#E0A400" stroke-width="2"/><circle cx="60" cy="64" r="36" fill="#FFB3C1"/><rect x="50" y="30" width="20" height="5" rx="2.5" fill="#B5576C"/><circle cx="47" cy="58" r="5" fill="#3A2E2A"/><circle cx="73" cy="58" r="5" fill="#3A2E2A"/><ellipse cx="60" cy="74" rx="11" ry="8" fill="#FF94AA"/><circle cx="56" cy="74" r="2" fill="#B5576C"/><circle cx="64" cy="74" r="2" fill="#B5576C"/><ellipse cx="36" cy="70" rx="5" ry="3.5" fill="#FF7F9A"/><ellipse cx="84" cy="70" rx="5" ry="3.5" fill="#FF7F9A"/>'},
+peke:{n:'キャプテンぺけ',d:'船長帽の子。仲間を連れて航海',a:'気づくと、幹事をやっている',t:'#E3EEFF',s:'<circle cx="60" cy="66" r="36" fill="#BFD8FF"/><path d="M34 38 Q60 12 86 38 L86 42 L34 42 Z" fill="#fff" stroke="#23356B" stroke-width="3"/><rect x="28" y="40" width="64" height="8" rx="4" fill="#23356B"/><circle cx="60" cy="30" r="5" fill="#FFC93C"/><circle cx="48" cy="64" r="5" fill="#3A2E2A"/><circle cx="72" cy="64" r="5" fill="#3A2E2A"/><ellipse cx="38" cy="75" rx="6" ry="4" fill="#FF9E8A"/><ellipse cx="82" cy="75" rx="6" ry="4" fill="#FF9E8A"/><path d="M52 74 Q60 82 68 74" stroke="#3A2E2A" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+pipi:{n:'ねらいうちピピ',d:'矢羽の子。一発で仕留める',a:'勝てる勝負しかしないのに、涼しい顔',t:'#E2F5E0',s:'<path d="M60 32 L60 10" stroke="#8A5A3B" stroke-width="3" stroke-linecap="round"/><polygon points="60,4 52,16 60,13 68,16" fill="#3FA36B"/><circle cx="60" cy="66" r="36" fill="#9ED99B"/><circle cx="48" cy="64" r="5" fill="#3A2E2A"/><path d="M67 64 q5 -5 10 0" stroke="#3A2E2A" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="75" rx="6" ry="4" fill="#FF9E8A"/><ellipse cx="82" cy="75" rx="6" ry="4" fill="#FF9E8A"/><path d="M54 74 Q62 80 68 72" stroke="#3A2E2A" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+manmo:{n:'のっそりマンモ',d:'最初は小さいけど、最後は一番大きい',a:'返信は遅いが、約束はぜったい守る',t:'#EEE7E3',s:'<circle cx="28" cy="60" r="15" fill="#A3918A"/><circle cx="92" cy="60" r="15" fill="#A3918A"/><circle cx="60" cy="66" r="32" fill="#B9A8A0"/><path d="M60 76 Q60 96 72 92" stroke="#B9A8A0" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M50 80 Q46 88 50 92M70 80 Q74 86 72 88" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="49" cy="60" r="5" fill="#3A2E2A"/><circle cx="71" cy="60" r="5" fill="#3A2E2A"/><ellipse cx="40" cy="70" rx="5" ry="3.5" fill="#F2A98A"/><ellipse cx="80" cy="70" rx="5" ry="3.5" fill="#F2A98A"/>'},
+kara:{n:'こつこつカラ',d:'殻を背負って一歩ずつ',a:'人の3倍かかって、人の3倍長く続ける',t:'#E6F5DE',s:'<ellipse cx="54" cy="80" rx="40" ry="22" fill="#A6DA8F"/><circle cx="76" cy="56" r="28" fill="#F2B880"/><path d="M76 56 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 8 a12 12 0 1 1 -12 -12 a16 16 0 1 1 16 16" stroke="#C98A4B" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="28" cy="72" r="20" fill="#A6DA8F"/><circle cx="22" cy="70" r="4" fill="#3A2E2A"/><circle cx="36" cy="70" r="4" fill="#3A2E2A"/><ellipse cx="18" cy="78" rx="4" ry="3" fill="#FF9E8A"/><ellipse cx="40" cy="78" rx="4" ry="3" fill="#FF9E8A"/><path d="M25 78 Q29 82 33 78" stroke="#3A2E2A" stroke-width="2.5" fill="none" stroke-linecap="round"/>'},
+rai:{n:'ねむりライ',d:'眠れるたてがみ。目覚めると止まらない',a:'本気を出すのは、いつも締め切りの前日',t:'#FFE9D2',s:'<g fill="#E8893A"><circle cx="96" cy="62" r="12"/><circle cx="89" cy="83" r="12"/><circle cx="71" cy="96" r="12"/><circle cx="49" cy="96" r="12"/><circle cx="31" cy="83" r="12"/><circle cx="24" cy="62" r="12"/><circle cx="31" cy="41" r="12"/><circle cx="49" cy="28" r="12"/><circle cx="71" cy="28" r="12"/><circle cx="89" cy="41" r="12"/></g><circle cx="60" cy="62" r="32" fill="#FFC27A"/><path d="M44 60 q5 4 10 0M66 60 q5 4 10 0" stroke="#3A2E2A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M56 68 L64 68 L60 73 Z" fill="#8A5A3B"/><ellipse cx="42" cy="72" rx="5" ry="3.5" fill="#FF9E8A"/><ellipse cx="78" cy="72" rx="5" ry="3.5" fill="#FF9E8A"/>'},
+noboryu:{n:'のぼりゅう',d:'泥の中から、最後は龍になる',a:'どん底の話が、いちばん面白い',t:'#FFE2DA',s:'<path d="M84 84 L108 74 L100 92 L110 104 Z" fill="#FF9B7A"/><polygon points="54,30 66,16 70,32" fill="#FF9B7A"/><circle cx="60" cy="62" r="34" fill="#FF6B4A"/><ellipse cx="74" cy="46" rx="12" ry="8" fill="#fff"/><ellipse cx="44" cy="86" rx="9" ry="5" fill="#fff"/><circle cx="48" cy="60" r="5" fill="#3A2E2A"/><circle cx="72" cy="60" r="5" fill="#3A2E2A"/><path d="M52 72 Q40 74 34 66M68 72 Q80 74 86 66" stroke="#B83A22" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="74" rx="5" ry="4" fill="#3A2E2A"/>'},
+tsumiki:{n:'つみきン',d:'積み木の子。崩れない人生',a:'旅行のしおりを、頼まれなくても作る',t:'#DDF1FA',s:'<rect x="46" y="12" width="28" height="20" rx="5" fill="#FFD166"/><rect x="86" y="80" width="18" height="18" rx="4" fill="#FF8FB1"/><rect x="24" y="30" width="72" height="70" rx="16" fill="#7FC8E8"/><circle cx="48" cy="60" r="5" fill="#3A2E2A"/><circle cx="72" cy="60" r="5" fill="#3A2E2A"/><ellipse cx="38" cy="71" rx="6" ry="4" fill="#FF9E8A"/><ellipse cx="82" cy="71" rx="6" ry="4" fill="#FF9E8A"/><path d="M54 70 L66 70" stroke="#3A2E2A" stroke-width="3" stroke-linecap="round"/>'},
+lamp:{n:'ランプほー',d:'夜のランプ。静かに知恵を灯す',a:'夜中の2時に、いちばん頭がさえる',t:'#ECE6FA',s:'<circle cx="60" cy="14" r="12" fill="#FFE7A3" opacity=".7"/><path d="M60 4 Q68 14 60 22 Q52 14 60 4 Z" fill="#FFB800"/><rect x="52" y="22" width="16" height="8" rx="3" fill="#8A6FC9"/><circle cx="60" cy="66" r="36" fill="#B8A6E8"/><circle cx="47" cy="64" r="10" fill="none" stroke="#3A2E2A" stroke-width="2.5"/><circle cx="73" cy="64" r="10" fill="none" stroke="#3A2E2A" stroke-width="2.5"/><path d="M57 64 L63 64" stroke="#3A2E2A" stroke-width="2.5"/><circle cx="47" cy="64" r="4" fill="#3A2E2A"/><circle cx="73" cy="64" r="4" fill="#3A2E2A"/><path d="M55 80 Q60 84 65 80" stroke="#3A2E2A" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+shinobin:{n:'しのびん',d:'忍びの子。機が来るまで隠れる',a:'グループLINEは、既読だけつけて様子を見る',t:'#E1E5EF',s:'<path d="M86 76 Q100 76 112 88 Q98 92 88 86 Z" fill="#E5484D"/><circle cx="60" cy="64" r="36" fill="#3D4A6B"/><rect x="26" y="52" width="68" height="22" rx="11" fill="#F7E6D4"/><circle cx="48" cy="63" r="5" fill="#3A2E2A"/><circle cx="72" cy="63" r="5" fill="#3A2E2A"/><rect x="24" y="78" width="72" height="8" rx="4" fill="#E5484D"/>'},
+pon:{n:'ばけばけポン',d:'葉っぱで変身。何度でも化け直す',a:'去年と今年で、別人みたいに趣味が違う',t:'#F5E6D2',s:'<circle cx="34" cy="38" r="10" fill="#8A5A3B"/><circle cx="86" cy="38" r="10" fill="#8A5A3B"/><circle cx="60" cy="66" r="36" fill="#D9A66B"/><path d="M60 34 Q44 18 60 6 Q76 18 60 34 Z" fill="#5BBF6A"/><path d="M60 32 L60 10" stroke="#3E8F4B" stroke-width="2"/><ellipse cx="47" cy="64" rx="10" ry="8" fill="#8A5A3B"/><ellipse cx="73" cy="64" rx="10" ry="8" fill="#8A5A3B"/><circle cx="47" cy="64" r="4.5" fill="#fff"/><circle cx="73" cy="64" r="4.5" fill="#fff"/><circle cx="48" cy="64" r="2.5" fill="#3A2E2A"/><circle cx="74" cy="64" r="2.5" fill="#3A2E2A"/><ellipse cx="60" cy="80" rx="12" ry="8" fill="#F3DDBE"/><circle cx="60" cy="77" r="3" fill="#3A2E2A"/>'}
+};
+const EYES='<circle cx="48" cy="60" r="5" fill="#3A2E2A"/><circle cx="72" cy="60" r="5" fill="#3A2E2A"/><circle cx="49.5" cy="58.5" r="1.6" fill="#fff"/><circle cx="73.5" cy="58.5" r="1.6" fill="#fff"/>';
+const STAR=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -8 L2.4 -2.4 8 0 2.4 2.4 0 8 -2.4 2.4 -8 0 -2.4 -2.4Z" fill="#FFC93C" stroke="#E0A400" stroke-width="1"/>`;
+const DROP='<path d="M104 28 q8 11 0 15 q-8 -4 0 -15z" fill="#7FC8E8" stroke="#4F9FC4" stroke-width="1.5"/>';
+// ランクで最後の姿が変わる: p=名前の頭につく言葉, t=晩年のひとこと, o=絵に重ねる印
+const RK={
+S:{p:'伝説の',t:'最後は誰もがうらやむ姿に。',o:'<path d="M86 22 L84 6 L92 14 L98 3 L104 14 L112 6 L110 22 Z" fill="#FFC93C" stroke="#E0A400" stroke-width="2" stroke-linejoin="round"/>'+STAR(14,40,1.1)+STAR(106,98,.8)},
+A:{p:'かがやく',t:'かなり満ち足りた晩年。',o:STAR(102,24,1.1)+STAR(14,44,.8)},
+B:{p:'ふつうの',t:'ほどほどに幸せな晩年。',o:''},
+C:{p:'くたびれ',t:'後半は少しバテ気味。',o:DROP},
+D:{p:'しおしお',t:'晩年はだいぶグダグダ。でも本人は楽しそう。',o:DROP+'<g transform="rotate(-28 26 96)"><rect x="12" y="91" width="28" height="10" rx="5" fill="#F3DDBE" stroke="#C9A77E" stroke-width="1.5"/><rect x="22" y="91" width="8" height="10" fill="#E2C39A"/></g><g fill="#9AA3B5"><circle cx="14" cy="24" r="7"/><circle cx="24" cy="20" r="9"/><circle cx="34" cy="25" r="6"/></g>'}};
+const OPT=[['とてもそう思う',2],['そう思う',1],['どちらでもない',0],['あまり思わない',-1],['まったく思わない',-2]];
+const SPOTS='<circle cx="42" cy="54" r="8" fill="#FF8C6E"/><circle cx="76" cy="40" r="5" fill="#FFC93C"/><circle cx="80" cy="92" r="9" fill="#7FC8E8"/><circle cx="44" cy="104" r="5" fill="#9ED99B"/><circle cx="66" cy="70" r="4" fill="#B8A6E8"/>';
+const CR=['M60 19 l-6 12 8 8 -5 11','M17 72 l13 4 6 -8 10 6','M103 80 l-12 -3 -7 8 -9 -4','M50 128 l3 -12 10 -3 3 -10','M30 40 l8 8 -2 10M90 52 l-9 6 3 9'];
+const SHELL='<ellipse class="sh" cx="60" cy="74" rx="44" ry="56"/>'+SPOTS;
+const cracks=n=>`<g class="cr">${CR.slice(0,n).map(d=>`<path d="${d}"/>`).join('')}</g>`;
+const egg=(n,cls)=>`<svg class="egg ${cls}" viewBox="0 0 120 140" aria-hidden="true">${SHELL}${cracks(n)}</svg>`;
+const ZIG='120,74 106,64 92,78 76,64 60,78 44,64 28,78 14,64 0,74';
+const eggSplit=`<svg class="egg wob fast" viewBox="0 0 120 140" aria-hidden="true" overflow="visible"><defs><clipPath id="ct"><polygon points="0,0 120,0 ${ZIG}"/></clipPath><clipPath id="cb"><polygon points="0,140 120,140 ${ZIG}"/></clipPath></defs><g class="hb" clip-path="url(#cb)">${SHELL}${cracks(5)}</g><g class="ht" clip-path="url(#ct)">${SHELL}${cracks(5)}</g></svg>`;
+
+const app=document.getElementById('app');
+const $=id=>document.getElementById(id);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const isTop=(()=>{try{return window.top===window.self}catch(e){return false}})();
+let ans=[],cur=0,busy=false,friend=null,mine='',ro=null;
+const ic=(k,size,rank)=>`<div class="ic" style="background:${C[k].t};width:${size}px;height:${size}px"><svg width="${size*.86}" height="${size*.86}" viewBox="0 0 120 120" aria-hidden="true">${C[k].s.replace('EYES',EYES)}${rank?RK[rank].o:''}</svg></div>`;
+const full=r=>RK[r.rank].p+C[r.k].n;
+const begin=()=>{ans=[];cur=0;quiz()};
+
+function home(){
+if(ro){ro.disconnect();ro=null}
+app.innerHTML=`<section class="hero">${egg(0,'wob')}
+<h1>ミライのたまご</h1>
+<p class="sub">20問に答えると、たまごが孵ります。<br>生まれるのは、あなたの「未来の生き物」。</p>
+<button class="btn" id="go" type="button">はじめる</button>
+<p class="small">所要時間は約2分。結果はエンタメです。悪い結果が出ることもあります。</p></section>`;
+$('go').onclick=begin;
+}
+
+function quiz(){
+const q=Q[cur];
+app.innerHTML=`<div class="top"><button class="link" id="back" type="button">${cur?'← もどる':'← トップ'}</button><span class="small">${cur+1} / ${Q.length}</span></div>
+<div class="bar" aria-hidden="true"><i style="width:${cur/Q.length*100}%"></i></div>
+<div class="eggrow">${egg(Math.floor(cur/4),'sm tick')}</div>
+<p class="q">${q[0]}</p><div class="opts">${OPT.map((o,i)=>`<button class="opt${ans[cur]===o[1]?' on':''}" type="button" data-i="${i}">${o[0]}</button>`).join('')}</div>`;
+app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+if(busy)return;busy=true; // 連打で次の質問まで答えないように、押した直後は受け付けない
+app.querySelectorAll('.opt').forEach(o=>o.classList.remove('on'));b.classList.add('on');
+ans[cur]=OPT[+b.dataset.i][1];
+setTimeout(()=>{busy=false;cur++;cur<Q.length?quiz():hatch()},200);
+});
+$('back').onclick=()=>{if(busy)return;if(cur){cur--;quiz()}else home()};
+}
+
+function hatch(){
+const r=judge(ans);
+if(still){result(r);return}
+app.innerHTML=`<section class="hatch"><h2>たまごが動いています</h2>
+<button class="eggbtn" id="crack" type="button" aria-label="たまごをタップして孵す"><span class="chick">${ic(r.k,190)}</span>${eggSplit}</button>
+<p class="sub" id="hint">たまごをタップ</p></section>`;
+window.scrollTo(0,0);
+$('crack').onclick=()=>{
+const b=$('crack');if(b.classList.contains('open'))return;
+b.querySelector('.egg').classList.remove('wob');b.classList.add('open');$('hint').textContent='生まれた';
+setTimeout(()=>result(r),1500);
+};
+}
+
+function card(r,label){
+const chips=r.key.split('').map((c,i)=>`<span class="chip">${c===AX[i][0]?AX[i][2]:AX[i][3]}</span>`).join('');
+return `<div class="card shot pop"><span class="small">${label}</span>
+<div class="rk"><span class="small">将来ランク</span><b>${r.rank}</b></div>
+${ic(r.k,150,r.rank)}
+<h2><span class="pre">${RK[r.rank].p}</span>${C[r.k].n}</h2>
+<div class="chips">${chips}</div>
+<p class="aru">「${C[r.k].a}」</p>
+<div class="fig"><svg role="img" aria-label="0歳から80歳までの人生グラフ。転機は${r.tn[0]}歳、最高は${r.pk[0]}歳、どん底は${r.bt[0]}歳"></svg></div>
+<p class="legend"><span><i style="border:2.5px solid var(--ink)"></i>転機 <b>${r.tn[0]}歳</b></span><span><i style="background:var(--acc)"></i>最高 <b>${r.pk[0]}歳</b></span><span><i style="background:var(--low)"></i>どん底 <b>${r.bt[0]}歳</b></span></p>
+<span class="tag">#ミライのたまご</span></div>`;
+}
+
+function graph(r){
+const s=app.querySelector('.fig svg');
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+const l=12,t=30,bm=H-46,x=a=>l+(W-l*2)*a/80,y=v=>t+(bm-t)*(1-v/100);
+const d=r.pts.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('');
+const ticks=[0,20,40,60,80].map(a=>`<text class="g-t" x="${x(a)}" y="${H-6}" text-anchor="${a===0?'start':a===80?'end':'middle'}">${a}${a===80?'歳':''}</text>`).join('');
+const mk=(p,c,txt,dy)=>`<circle class="${c}" cx="${x(p[0])}" cy="${y(p[1])}" r="6"/><text class="g-l" x="${cl(x(p[0]),42,W-42)}" y="${y(p[1])+dy}" text-anchor="middle">${txt}</text>`;
+s.innerHTML=`<line class="g-mid" x1="${l}" x2="${W-l}" y1="${y(50)}" y2="${y(50)}"/><path class="g-area" d="${d} L${x(80)} ${bm} L${x(0)} ${bm} Z"/><path class="g-line" d="${d}"/>${ticks}<circle class="g-tn" cx="${x(r.tn[0])}" cy="${y(r.tn[1])}" r="6"/>${mk(r.pk,'g-pk','最高 '+r.pk[0]+'歳',-12)}${mk(r.bt,'g-bt','どん底 '+r.bt[0]+'歳',22)}`;};
+if(ro)ro.disconnect();
+ro=new ResizeObserver(draw);ro.observe(s);
+}
+
+function story(r){
+const [late,adv,solo,calc]=r.key.split('').map((c,i)=>c===AX[i][1]);
+return (late?`花が開くのは${r.bloom}歳ごろ。それまでは助走です。`:`${r.bloom}歳ごろには、もう花が開いています。`)
++(adv?'浮き沈みは激しいけれど、山は高い。':'大きな波は少なく、じわじわ積み上げる。')
++(solo?'ひとりの時間に力をためるタイプ。':'人に囲まれているときが、いちばん強い。')
++(calc?'損をしない道を選ぶので、大きくは転びません。':'火がつくと一気に進むぶん、燃え尽きに注意。')
++RK[r.rank].t;
+}
+
+function duo(r,f){
+const p=compat(r,f);
+const line=p>=85?'最強コンビ。足りないところを埋め合います。':p>=65?'いい感じ。たまにケンカして、すぐ仲直り。':p>=45?'ふつう。近づきすぎないのがコツ。':'水と油。でも、見ている周りは面白い。';
+return `<div class="card"><h2 style="font-size:20px;margin-bottom:12px">友だちとの相性</h2><div class="duo">${ic(f.k,72,f.rank)}<div><div class="small">${full(f)} と</div><b>${p}%</b></div></div><p style="margin-top:10px;font-weight:700">${line}</p></div>`;
+}
+
+function result(r){
+mine=r.code;
+try{location.hash=r.code}catch(e){}
+const good=T[flip(r.key,[0,2])],bad=T[flip(r.key,[1,3])];
+const link=isTop?location.href.split('#')[0]+'#'+r.code:'';
+const text=`私の未来の生き物は「${full(r)}」。将来ランク${r.rank}、人生の転機は${r.tn[0]}歳らしい… #ミライのたまご`;
+app.innerHTML=`<div class="res">${card(r,'あなたの未来の生き物は')}
+<button class="btn" id="share" type="button">結果をシェアする</button>
+<p class="toast" id="toast">${link?'リンクから診断した友だちには、相性も出ます。':''}</p>
+<textarea id="sharetext" readonly hidden aria-label="シェア用の文章"></textarea>
+${friend&&friend.code!==r.code?duo(r,friend):''}
+<div class="card"><p class="small">${C[r.k].d}</p><p class="msg" style="margin-top:6px">${story(r)}</p></div>
+<div class="card"><h2 style="font-size:20px;margin-bottom:12px">相性</h2><div class="pair"><div class="mini">${ic(good,96)}<span>いい：${C[good].n}</span></div><div class="mini">${ic(bad,96)}<span>悪い：${C[bad].n}</span></div></div></div>
+<button class="btn ghost" id="again" type="button">もう一度診断する</button>
+<p class="small" style="text-align:center">この診断はエンタメです。実際の未来を予測するものではありません。</p></div>`;
+graph(r);
+$('share').onclick=async()=>{
+const body=link?text+'\n'+link:text,toast=$('toast');
+if(link&&navigator.share){try{await navigator.share({text,url:link});return}catch(e){if(e&&e.name==='AbortError')return}}
+try{await navigator.clipboard.writeText(body);toast.textContent='コピーしました。SNSに貼り付けてください。'}
+catch(e){const ta=$('sharetext');ta.hidden=false;ta.value=body;ta.focus();ta.select();toast.textContent='コピーできませんでした。下の文章を長押しでコピーしてください。'}
+};
+$('again').onclick=begin;
+window.scrollTo(0,0);
+}
+
+function shared(f){
+friend=f;
+app.innerHTML=`<div class="res">${card(f,'シェアされた結果')}
+<button class="btn" id="go" type="button">自分も診断する</button>
+<p class="small" style="text-align:center">20問・約2分。終わると、この結果との相性も出ます。</p></div>`;
+graph(f);
+$('go').onclick=begin;
+window.scrollTo(0,0);
+}
+
+function route(){
+const code=location.hash.slice(1);
+if(code&&code===mine)return;
+const f=code?decode(code):null;
+f?shared(f):home();
+}
+addEventListener('hashchange',route);
+route();
+}
+</script>
